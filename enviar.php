@@ -1,15 +1,16 @@
 <?php
 /**
- * Recibe el formulario de presupuesto, lo manda por mail, lo guarda en un CSV de respaldo
+ * Recibe el formulario de presupuesto:
+ * 1. lo guarda en la base de datos (con UTM y clics de anuncios),
+ * 2. guarda una copia en leads/presupuestos.csv,
+ * 3. avisa por mail,
+ * 4. manda el evento Lead a la API de conversiones de Meta,
  * y redirige a la página de gracias.
  */
 declare(strict_types=1);
 
-$config = require __DIR__ . '/config.php';
-// Opcional: config.local.php (no se sube a GitHub) pisa los valores de config.php
-if (is_file(__DIR__ . '/config.local.php')) {
-    $config = array_merge($config, (array) require __DIR__ . '/config.local.php');
-}
+require __DIR__ . '/lib.php';
+$config = mec_config();
 
 function volver(string $url): void
 {
@@ -65,6 +66,17 @@ $datos = [
     'comentarios'    => campo('comentarios', 1500),
 ];
 
+// Datos de seguimiento que completa el navegador
+$seg = [];
+foreach (['utm_source' => 120, 'utm_medium' => 120, 'utm_campaign' => 200, 'utm_content' => 200, 'utm_term' => 200,
+          'gclid' => 255, 'gbraid' => 255, 'wbraid' => 255, 'fbclid' => 255, 'fbp' => 120, 'fbc' => 400,
+          'landing' => 500, 'referrer' => 500, 'pagina' => 255, 'event_id' => 64] as $k => $max) {
+    $seg[$k] = linea(campo($k, $max));
+}
+if (!preg_match('/^[A-Za-z0-9_-]{8,64}$/', $seg['event_id'])) {
+    $seg['event_id'] = bin2hex(random_bytes(12));
+}
+
 $obligatorios = ['nombre', 'telefono', 'origen', 'destino', 'carga', 'fecha', 'acceso_origen', 'acceso_destino'];
 foreach ($obligatorios as $o) {
     if ($datos[$o] === '') {
@@ -78,10 +90,65 @@ if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $datos['fecha'])) {
     volver($pagina . '?error=datos#presupuesto');
 }
 $fechaLinda = implode('/', array_reverse(explode('-', $datos['fecha'])));
-$recibido = (new DateTime('now', new DateTimeZone('America/Argentina/Buenos_Aires')))->format('d/m/Y H:i');
+$ahora = mec_ahora();
+$recibido = date('d/m/Y H:i', strtotime($ahora));
+$ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+$ua = mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 400);
+$telInt = mec_tel_internacional($datos['telefono']);
 
-// ---------- Mail ----------
-$telLimpio = preg_replace('/\D+/', '', $datos['telefono']) ?? '';
+// ---------- 1. Base de datos ----------
+$leadId = null;
+$db = mec_db();
+if ($db) {
+    try {
+        $st = $db->prepare('INSERT INTO leads
+            (creado, nombre, telefono, email, origen, destino, carga, fecha_mudanza, acceso_origen, acceso_destino, extras, comentarios,
+             utm_source, utm_medium, utm_campaign, utm_content, utm_term, gclid, gbraid, wbraid, fbclid, fbp, fbc,
+             landing, referrer, pagina, event_id, ip, user_agent)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+        $st->execute([
+            $ahora, $datos['nombre'], $datos['telefono'], $datos['email'] ?: null, $datos['origen'], $datos['destino'], $datos['carga'],
+            $datos['fecha'], $datos['acceso_origen'], $datos['acceso_destino'], $datos['extras'] ?: null, $datos['comentarios'] ?: null,
+            $seg['utm_source'] ?: null, $seg['utm_medium'] ?: null, $seg['utm_campaign'] ?: null, $seg['utm_content'] ?: null, $seg['utm_term'] ?: null,
+            $seg['gclid'] ?: null, $seg['gbraid'] ?: null, $seg['wbraid'] ?: null, $seg['fbclid'] ?: null, $seg['fbp'] ?: null, $seg['fbc'] ?: null,
+            $seg['landing'] ?: null, $seg['referrer'] ?: null, $seg['pagina'] ?: null, $seg['event_id'], $ip ?: null, $ua ?: null,
+        ]);
+        $leadId = (int) $db->lastInsertId();
+    } catch (Throwable $e) {
+        error_log('Mudanzas Estrés Cero · no se pudo guardar el lead: ' . $e->getMessage());
+    }
+}
+
+// ---------- 2. Respaldo en CSV ----------
+$guardado = false;
+if (!empty($config['guardar_csv'])) {
+    $dir = __DIR__ . '/leads';
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0750, true);
+    }
+    $archivo = $dir . '/presupuestos.csv';
+    $nuevo = !file_exists($archivo);
+    $fh = @fopen($archivo, 'ab');
+    if ($fh) {
+        flock($fh, LOCK_EX);
+        if ($nuevo) {
+            fwrite($fh, "\xEF\xBB\xBF");
+            fputcsv($fh, ['recibido', 'nombre', 'telefono', 'email', 'origen', 'destino', 'carga', 'fecha', 'acceso_origen', 'acceso_destino', 'extras', 'comentarios', 'utm_source', 'utm_medium', 'utm_campaign', 'gclid', 'fbclid'], ';');
+        }
+        $fila = [$recibido, $datos['nombre'], $datos['telefono'], $datos['email'], $datos['origen'], $datos['destino'], $datos['carga'], $fechaLinda, $datos['acceso_origen'], $datos['acceso_destino'], $datos['extras'], $datos['comentarios'], $seg['utm_source'], $seg['utm_medium'], $seg['utm_campaign'], $seg['gclid'], $seg['fbclid']];
+        // Evita que una celda empiece con fórmula al abrir el CSV en Excel
+        $fila = array_map(static fn($c) => preg_match('/^[=+\-@]/', (string) $c) ? "'" . $c : $c, $fila);
+        $guardado = fputcsv($fh, $fila, ';') !== false;
+        flock($fh, LOCK_UN);
+        fclose($fh);
+    }
+}
+
+// ---------- 3. Mail ----------
+$origenPauta = trim(implode(' · ', array_filter([$seg['utm_source'], $seg['utm_medium'], $seg['utm_campaign']])));
+if ($origenPauta === '') {
+    $origenPauta = $seg['gclid'] !== '' ? 'Google Ads' : ($seg['fbclid'] !== '' ? 'Meta Ads' : 'directo u orgánico');
+}
 $cuerpo = "Nuevo pedido de presupuesto · Mudanzas Estrés Cero\n"
     . "Recibido: {$recibido} (hora de Argentina)\n\n"
     . "Nombre: {$datos['nombre']}\n"
@@ -93,9 +160,10 @@ $cuerpo = "Nuevo pedido de presupuesto · Mudanzas Estrés Cero\n"
     . "4. Fecha aproximada: {$fechaLinda}\n"
     . "5. Escaleras o ascensor: origen {$datos['acceso_origen']} · destino {$datos['acceso_destino']}\n\n"
     . 'Servicios extra: ' . ($datos['extras'] !== '' ? $datos['extras'] : 'solo el traslado') . "\n"
-    . 'Comentarios: ' . ($datos['comentarios'] !== '' ? "\n" . $datos['comentarios'] : '-') . "\n";
-if ($telLimpio !== '') {
-    $cuerpo .= "\nResponder por WhatsApp: https://wa.me/" . (strlen($telLimpio) <= 10 ? '549' . ltrim($telLimpio, '0') : $telLimpio) . "\n";
+    . 'Comentarios: ' . ($datos['comentarios'] !== '' ? "\n" . $datos['comentarios'] : '-') . "\n\n"
+    . "Llegó desde: {$origenPauta}\n";
+if ($telInt !== '') {
+    $cuerpo .= "Responder por WhatsApp: https://wa.me/{$telInt}\n";
 }
 
 $enviado = false;
@@ -122,32 +190,67 @@ if ($destinatario !== '' && filter_var($remitente, FILTER_VALIDATE_EMAIL)) {
     );
 }
 
-// ---------- Respaldo en CSV ----------
-$guardado = false;
-if (!empty($config['guardar_csv'])) {
-    $dir = __DIR__ . '/leads';
-    if (!is_dir($dir)) {
-        @mkdir($dir, 0750, true);
+// ---------- 4. API de conversiones de Meta ----------
+$capi = false;
+$pixel = preg_replace('/\D+/', '', (string) ($config['meta_pixel_id'] ?? '')) ?? '';
+$token = trim((string) ($config['meta_capi_token'] ?? ''));
+if ($pixel !== '' && $token !== '' && function_exists('curl_init')) {
+    $h = static fn(string $v): string => hash('sha256', mb_strtolower(trim($v)));
+    $partes = preg_split('/\s+/u', $datos['nombre']) ?: [];
+    $userData = array_filter([
+        'em' => $datos['email'] !== '' ? [$h($datos['email'])] : null,
+        'ph' => $telInt !== '' ? [hash('sha256', $telInt)] : null,
+        'fn' => isset($partes[0]) ? [$h($partes[0])] : null,
+        'ln' => count($partes) > 1 ? [$h((string) end($partes))] : null,
+        'country' => [hash('sha256', 'ar')],
+        'client_ip_address' => $ip ?: null,
+        'client_user_agent' => $ua ?: null,
+        'fbp' => $seg['fbp'] ?: null,
+        'fbc' => $seg['fbc'] ?: null,
+        'external_id' => $leadId ? [hash('sha256', 'mec-' . $leadId)] : null,
+    ]);
+    $esquema = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+    $evento = [
+        'event_name' => 'Lead',
+        'event_time' => time(),
+        'event_id' => $seg['event_id'],
+        'action_source' => 'website',
+        'event_source_url' => $esquema . '://' . ($_SERVER['HTTP_HOST'] ?? '') . '/' . ($seg['pagina'] !== '' ? ltrim($seg['pagina'], '/') : $pagina),
+        'user_data' => $userData,
+        'custom_data' => ['content_name' => 'Presupuesto de mudanza', 'content_category' => $datos['extras'] ?: 'Traslado'],
+    ];
+    $payload = ['data' => [$evento]];
+    if (!empty($config['meta_test_event_code'])) {
+        $payload['test_event_code'] = (string) $config['meta_test_event_code'];
     }
-    $archivo = $dir . '/presupuestos.csv';
-    $nuevo = !file_exists($archivo);
-    $fh = @fopen($archivo, 'ab');
-    if ($fh) {
-        flock($fh, LOCK_EX);
-        if ($nuevo) {
-            fwrite($fh, "\xEF\xBB\xBF");
-            fputcsv($fh, ['recibido', 'nombre', 'telefono', 'email', 'origen', 'destino', 'carga', 'fecha', 'acceso_origen', 'acceso_destino', 'extras', 'comentarios', 'mail_enviado'], ';');
-        }
-        $fila = [$recibido, $datos['nombre'], $datos['telefono'], $datos['email'], $datos['origen'], $datos['destino'], $datos['carga'], $fechaLinda, $datos['acceso_origen'], $datos['acceso_destino'], $datos['extras'], $datos['comentarios'], $enviado ? 'si' : 'no'];
-        // Evita que una celda empiece con fórmula al abrir el CSV en Excel
-        $fila = array_map(static fn($c) => preg_match('/^[=+\-@]/', (string) $c) ? "'" . $c : $c, $fila);
-        $guardado = fputcsv($fh, $fila, ';') !== false;
-        flock($fh, LOCK_UN);
-        fclose($fh);
+    $version = preg_match('/^v\d+\.\d+$/', (string) ($config['meta_api_version'] ?? '')) ? $config['meta_api_version'] : 'v24.0';
+    $ch = curl_init("https://graph.facebook.com/{$version}/{$pixel}/events?access_token=" . rawurlencode($token));
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE),
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 5,
+        CURLOPT_CONNECTTIMEOUT => 3,
+    ]);
+    $resp = curl_exec($ch);
+    $codigo = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    $capi = $codigo === 200;
+    if (!$capi) {
+        error_log('Mudanzas Estrés Cero · API de conversiones respondió ' . $codigo . ': ' . mb_substr((string) $resp, 0, 300));
     }
 }
 
-if (!$enviado && !$guardado) {
+if ($db && $leadId) {
+    try {
+        $db->prepare('UPDATE leads SET mail_enviado = ?, capi_enviado = ? WHERE id = ?')->execute([$enviado ? 1 : 0, $capi ? 1 : 0, $leadId]);
+    } catch (Throwable $e) {
+        // sin efecto para el visitante
+    }
+}
+
+if (!$leadId && !$enviado && !$guardado) {
     volver($pagina . '?error=envio#presupuesto');
 }
 volver($gracias);

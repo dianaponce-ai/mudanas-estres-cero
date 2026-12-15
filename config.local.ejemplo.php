@@ -1,0 +1,19 @@
+<?php
+/**
+ * Copiá este archivo como config.local.php en el servidor (Hostinger › Administrador de archivos)
+ * y completá los datos. config.local.php no se sube a GitHub ni se puede ver desde la web.
+ * Solo hace falta poner lo que quieras cambiar de config.php.
+ */
+return [
+    'destinatario' => 'consultas@tudominio.com.ar',
+    'remitente'    => 'web@tudominio.com.ar',
+
+    'db_host'    => 'localhost',
+    'db_nombre'  => 'u000000000_mudanzas',
+    'db_usuario' => 'u000000000_mudanzas',
+    'db_clave'   => 'LA-CLAVE-QUE-CREASTE-EN-HOSTINGER',
+
+    'meta_capi_token' => 'TOKEN-DE-LA-API-DE-CONVERSIONES',
+
+    'panel_clave' => 'UNA-CLAVE-LARGA-PARA-ENTRAR-AL-PANEL',
+];

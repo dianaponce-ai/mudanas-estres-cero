@@ -1,25 +1,44 @@
 <?php
 /**
- * Configuración del formulario de presupuesto · Mudanzas Estrés Cero
+ * Configuración del sitio · Mudanzas Estrés Cero
  *
- * Completá "destinatario" con el mail donde tienen que llegar los pedidos.
- * "remitente" tiene que ser una casilla del mismo dominio del sitio en Hostinger
- * (por ejemplo web@tudominio.com.ar), así los mails no caen en spam.
+ * Los datos privados (contraseña de la base de datos, token de la API de conversiones
+ * y clave del panel) NO van en este archivo, que está en GitHub. Van en config.local.php,
+ * que se crea en el servidor de Hostinger y nunca se sube al repo.
+ * Copiá config.local.ejemplo.php como config.local.php y completalo ahí.
  */
 return [
-    // Mail que recibe los pedidos de presupuesto. Se pueden poner varios separados por coma.
+    // ---------- Mail de aviso ----------
+    // Mail que recibe los pedidos de presupuesto (se pueden poner varios separados por coma).
     'destinatario' => '',
-
-    // Casilla del dominio que figura como remitente.
+    // Casilla del dominio que figura como remitente (por ejemplo web@tudominio.com.ar).
     'remitente' => '',
     'remitente_nombre' => 'Web Mudanzas Estrés Cero',
-
-    // Asunto del mail que llega.
     'asunto' => 'Nuevo pedido de presupuesto desde la web',
 
-    // Guarda además cada pedido en leads/presupuestos.csv (respaldo, no se ve desde la web).
-    'guardar_csv' => true,
+    // ---------- Base de datos MySQL (Hostinger) ----------
+    // Los cuatro datos se completan en config.local.php.
+    'db_host' => 'localhost',
+    'db_nombre' => '',
+    'db_usuario' => '',
+    'db_clave' => '',
 
-    // Página a la que se va después de enviar.
+    // ---------- Seguimiento para la pauta ----------
+    // Google Tag Manager (GTM-PSGLLRTB) ya está en el HTML de cada página.
+    // GA4 se configura adentro de GTM. Completá 'ga4_id' solo si algún día se saca GTM.
+    'ga4_id' => '',        // G-XXXXXXXXXX
+    'meta_pixel_id' => '', // solo números
+    // API de conversiones de Meta: el token va en config.local.php.
+    'meta_capi_token' => '',
+    'meta_test_event_code' => '', // TEST12345 mientras se prueba en el Administrador de eventos; después vacío
+    'meta_api_version' => 'v24.0',
+
+    // ---------- Panel de leads (/panel) ----------
+    // La clave va en config.local.php.
+    'panel_clave' => '',
+
+    // ---------- Otros ----------
+    // Copia de cada pedido en leads/presupuestos.csv (respaldo si la base de datos falla).
+    'guardar_csv' => true,
     'pagina_gracias' => 'gracias.html',
 ];

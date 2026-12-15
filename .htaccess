@@ -5,7 +5,7 @@ DirectoryIndex index.html
 <FilesMatch "^(config\.php|config\.local\.php|README\.md|\.gitignore)$">
   Require all denied
 </FilesMatch>
-<FilesMatch "\.(csv|md)$">
+<FilesMatch "\.(csv|md|sql)$">
   Require all denied
 </FilesMatch>
 
