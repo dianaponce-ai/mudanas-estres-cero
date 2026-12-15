@@ -300,6 +300,15 @@ h3 { font-weight: 800; line-height: 1.2; margin: 0 0 8px; font-size: 1.15rem; }
   transition: border-color .15s ease, box-shadow .15s ease;
 }
 .campo textarea { min-height: 110px; resize: vertical; }
+.campos > .campo { min-width: 0; }
+.campo input, .campo select, .campo textarea { box-sizing: border-box; max-width: 100%; min-width: 0; }
+/* iOS Safari: el campo de fecha trae un ancho mínimo propio y se salía del margen */
+.campo input[type="date"] {
+  -webkit-appearance: none; appearance: none; display: block;
+  min-height: 52px; line-height: 1.3; text-align: left;
+}
+.campo input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+.campo input[type="date"]::-webkit-calendar-picker-indicator { margin-left: auto; }
 .campo input:focus, .campo select:focus, .campo textarea:focus {
   outline: none; border-color: var(--amarillo); box-shadow: 0 0 0 4px rgba(253, 197, 10, .28); background: var(--blanco);
 }
