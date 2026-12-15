@@ -1,5 +1,5 @@
 Options -Indexes
-DirectoryIndex index.html
+DirectoryIndex index.html index.php
 
 # Archivos que no se muestran desde la web
 <FilesMatch "^(config\.php|config\.local\.php|README\.md|\.gitignore)$">
