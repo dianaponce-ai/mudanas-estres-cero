@@ -19,17 +19,17 @@ function volver(string $url): void
 }
 
 // Página desde la que vino el pedido (solo las que tienen formulario)
-$pagina = 'contacto.html';
+$pagina = '/contacto';
 $ref = (string) ($_SERVER['HTTP_REFERER'] ?? '');
-if ($ref !== '' && basename((string) parse_url($ref, PHP_URL_PATH)) !== 'contacto.html') {
-    $pagina = 'index.html';
+if ($ref !== '' && !in_array(basename((string) parse_url($ref, PHP_URL_PATH)), ['contacto', 'contacto.html'], true)) {
+    $pagina = '/';
 }
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
-    volver('index.html');
+    volver('/');
 }
 
-$gracias = $config['pagina_gracias'] ?? 'gracias.html';
+$gracias = $config['pagina_gracias'] ?? '/gracias';
 
 // Anti-spam: campo trampa y envío demasiado rápido
 if (trim((string) ($_POST['sitio_web'] ?? '')) !== '') {
@@ -215,7 +215,7 @@ if ($pixel !== '' && $token !== '' && function_exists('curl_init')) {
         'event_time' => time(),
         'event_id' => $seg['event_id'],
         'action_source' => 'website',
-        'event_source_url' => $esquema . '://' . ($_SERVER['HTTP_HOST'] ?? '') . '/' . ($seg['pagina'] !== '' ? ltrim($seg['pagina'], '/') : $pagina),
+        'event_source_url' => $esquema . '://' . ($_SERVER['HTTP_HOST'] ?? '') . '/' . ($seg['pagina'] !== '' ? ltrim($seg['pagina'], '/') : ltrim($pagina, '/')),
         'user_data' => $userData,
         'custom_data' => ['content_name' => 'Presupuesto de mudanza', 'content_category' => $datos['extras'] ?: 'Traslado'],
     ];

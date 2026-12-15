@@ -251,7 +251,7 @@
   var seccionTest = document.getElementById("testimonios");
   var pistaTest = document.querySelector("[data-testimonios]");
   if (seccionTest && pistaTest && window.fetch) {
-    fetch("assets/data/testimonios.json", { cache: "no-cache" })
+    fetch("/assets/data/testimonios.json", { cache: "no-cache" })
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (lista) {
         if (!Array.isArray(lista)) return;

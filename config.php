@@ -40,5 +40,5 @@ return [
     // ---------- Otros ----------
     // Copia de cada pedido en leads/presupuestos.csv (respaldo si la base de datos falla).
     'guardar_csv' => true,
-    'pagina_gracias' => 'gracias.html',
+    'pagina_gracias' => '/gracias',
 ];

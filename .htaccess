@@ -1,5 +1,32 @@
-Options -Indexes
+Options -Indexes -MultiViews
 DirectoryIndex index.html index.php
+
+# URLs limpias: / en lugar de /index.html y /nosotros en lugar de /nosotros.html
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Siempre https y sin www
+  RewriteCond %{HTTPS} off [OR]
+  RewriteCond %{HTTP_HOST} ^www\. [NC]
+  RewriteRule ^ https://mudanzasestrescero.online%{REQUEST_URI} [L,R=301]
+
+  # /index.html -> /
+  RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
+  RewriteRule ^index\.html$ / [L,R=301]
+
+  # /nosotros.html -> /nosotros (lo mismo para contacto y gracias)
+  RewriteCond %{THE_REQUEST} \s/+(nosotros|contacto|gracias)\.html[\s?] [NC]
+  RewriteRule ^ /%1 [L,R=301]
+
+  # /nosotros/ -> /nosotros
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(.+)/$ /$1 [L,R=301]
+
+  # /nosotros sirve nosotros.html
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^([a-z0-9-]+)$ $1.html [L]
+</IfModule>
 
 # Archivos que no se muestran desde la web
 <FilesMatch "^(config\.php|config\.local\.php|README\.md|\.gitignore)$">
