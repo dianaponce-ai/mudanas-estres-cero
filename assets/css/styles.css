@@ -429,3 +429,28 @@ fieldset.campo { border: 0; padding: 0; margin: 0; }
 .flecha { position: absolute; top: 40%; z-index: 2; width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--negro); color: var(--amarillo); font-size: 1.6rem; line-height: 1; cursor: pointer; box-shadow: var(--sombra); }
 .flecha-izq { left: -8px; } .flecha-der { right: -8px; }
 @media (max-width: 620px) { .flecha { display: none; } }
+
+/* ---------- Zonas (banda oscura) ---------- */
+.zonas-banda { border-top: 6px solid var(--amarillo); border-bottom: 6px solid var(--amarillo); }
+.zonas-lista { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 44px; }
+.zona-item { display: flex; gap: 18px; align-items: flex-start; padding: 26px 24px; border-radius: var(--radio); background: var(--negro-2); border: 1px solid rgba(253,197,10,.22); }
+.zona-icono { flex: 0 0 64px; width: 64px; height: 64px; border-radius: 18px; background: var(--amarillo); color: var(--negro); display: grid; place-items: center; }
+.zona-icono svg { width: 40px; height: 40px; }
+.zona-item h3 { margin: 4px 0 6px; font-size: 1.3rem; color: #fff; line-height: 1.2; }
+.zona-item p { margin: 0; color: var(--gris); }
+.zonas-accion { display: flex; justify-content: center; margin-top: 40px; }
+@media (max-width: 900px) { .zonas-lista { grid-template-columns: 1fr; max-width: 520px; margin-inline: auto; } }
+
+/* ---------- Preguntas frecuentes ---------- */
+.faq-contenedor { max-width: 860px; }
+.faq-lista { margin-top: 36px; display: grid; gap: 12px; }
+.faq-item { background: var(--blanco); border-radius: 14px; box-shadow: 0 10px 26px -20px rgba(0,0,0,.5); border-left: 5px solid var(--amarillo); }
+.faq-item summary { cursor: pointer; list-style: none; padding: 18px 56px 18px 22px; font-weight: 700; font-size: 1.05rem; position: relative; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: "+"; position: absolute; right: 18px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; border-radius: 50%; background: var(--negro); color: var(--amarillo); display: grid; place-items: center; font-size: 1.2rem; line-height: 1; }
+.faq-item[open] summary::after { content: "−"; }
+.faq-item summary:focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; border-radius: 14px; }
+.faq-respuesta { padding: 0 22px 20px; color: #3a3a44; }
+.faq-respuesta p { margin: 0; }
+.faq-mas { text-align: center; margin-top: 28px; }
+.faq-mas a { font-weight: 700; }
