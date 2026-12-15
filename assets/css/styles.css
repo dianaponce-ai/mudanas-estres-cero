@@ -172,7 +172,7 @@ h3 { font-weight: 800; line-height: 1.2; margin: 0 0 8px; font-size: 1.15rem; }
 }
 .acciones { display: flex; flex-wrap: wrap; gap: 12px; }
 
-.foto-marco { position: relative; }
+.foto-marco { position: relative; width: 100%; max-width: 440px; justify-self: center; }
 .foto-marco img {
   border-radius: 26px; border: 6px solid var(--amarillo);
   box-shadow: var(--sombra); aspect-ratio: 1.2; object-fit: cover; width: 100%;
@@ -232,7 +232,7 @@ h3 { font-weight: 800; line-height: 1.2; margin: 0 0 8px; font-size: 1.15rem; }
 /* ---------- Bloque dividido ---------- */
 .dividido { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
 .dividido.invertido > :first-child { order: 2; }
-.dividido img { border-radius: 24px; box-shadow: var(--sombra); width: 100%; }
+.dividido img { border-radius: 24px; box-shadow: var(--sombra); width: 100%; max-width: 380px; margin-inline: auto; }
 @media (max-width: 880px) {
   .dividido { grid-template-columns: 1fr; gap: 32px; }
   .dividido.invertido > :first-child { order: 0; }
