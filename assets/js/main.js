@@ -199,7 +199,7 @@
       });
       cajaResumen.classList.add("visible");
 
-      var texto = "¡Hola! Soy " + r.nombre + " y acabo de pedir presupuesto en la web 🚚\n" +
+      var texto = "Visité la web de Mudanzas Estrés Cero y quiero más información.\nSoy " + r.nombre + " y acabo de pedir presupuesto:\n" +
         "1⃣ Origen: " + filas[0][1] + "\n" +
         "2⃣ Destino: " + filas[1][1] + "\n" +
         "3⃣ Qué necesito trasladar: " + r.carga + "\n" +
