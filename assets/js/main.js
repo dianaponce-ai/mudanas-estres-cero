@@ -214,4 +214,68 @@
       }
     }
   }
+  // ---------- Videos: se reproducen solos (sin sonido) cuando están a la vista ----------
+  var videos = document.querySelectorAll("video[data-auto]");
+  if (videos.length && "IntersectionObserver" in window) {
+    var reducir = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var obsVideo = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (en) {
+        var v = en.target;
+        if (en.isIntersecting) { if (!reducir && v.paused && !v.dataset.pausado) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } }
+        else if (!v.paused) { v.pause(); }
+      });
+    }, { threshold: 0.5 });
+    videos.forEach(function (v) {
+      v.addEventListener("pause", function () { if (!v.ended && document.visibilityState === "visible" && v.dataset.visto) v.dataset.pausado = "1"; });
+      v.addEventListener("play", function () { v.dataset.visto = "1"; delete v.dataset.pausado; });
+      obsVideo.observe(v);
+    });
+  }
+
+  // ---------- Mini carrusel de placas ----------
+  document.querySelectorAll("[data-carrusel]").forEach(function (c) {
+    var pista = c.querySelector("[data-pista]");
+    var puntos = c.querySelectorAll("[data-puntos] button");
+    function marcar() {
+      var i = Math.round(pista.scrollLeft / pista.clientWidth);
+      puntos.forEach(function (b, k) { b.classList.toggle("activo", k === i); });
+    }
+    puntos.forEach(function (b, k) {
+      b.addEventListener("click", function () { pista.scrollTo({ left: k * pista.clientWidth, behavior: "smooth" }); });
+    });
+    pista.addEventListener("scroll", function () { window.requestAnimationFrame(marcar); }, { passive: true });
+    marcar();
+  });
+
+  // ---------- Testimonios (se cargan desde assets/data/testimonios.json) ----------
+  var seccionTest = document.getElementById("testimonios");
+  var pistaTest = document.querySelector("[data-testimonios]");
+  if (seccionTest && pistaTest && window.fetch) {
+    fetch("assets/data/testimonios.json", { cache: "no-cache" })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (lista) {
+        if (!Array.isArray(lista)) return;
+        lista = lista.filter(function (t) { return t && t.nombre && t.texto; });
+        if (!lista.length) return;
+        lista.forEach(function (t) {
+          var li = document.createElement("li"); li.className = "testimonio";
+          var cab = document.createElement("div"); cab.className = "testimonio-cabeza";
+          var n = document.createElement("strong"); n.textContent = String(t.nombre);
+          var e = document.createElement("span"); e.className = "estrellas";
+          var k = Math.max(1, Math.min(5, parseInt(t.estrellas, 10) || 5));
+          e.textContent = "\u2605\u2605\u2605\u2605\u2605".slice(0, k); e.setAttribute("aria-label", k + " de 5 estrellas");
+          cab.appendChild(n); cab.appendChild(e); li.appendChild(cab);
+          if (t.zona) { var z = document.createElement("span"); z.className = "zona"; z.textContent = String(t.zona); li.appendChild(z); }
+          var p = document.createElement("p"); p.textContent = String(t.texto); li.appendChild(p);
+          pistaTest.appendChild(li);
+        });
+        seccionTest.hidden = false;
+        var paso = function () { var c = pistaTest.querySelector(".testimonio"); return c ? c.offsetWidth + 20 : 300; };
+        var ant = seccionTest.querySelector("[data-ant]"), sig = seccionTest.querySelector("[data-sig]");
+        if (ant) ant.addEventListener("click", function () { pistaTest.scrollBy({ left: -paso(), behavior: "smooth" }); });
+        if (sig) sig.addEventListener("click", function () { pistaTest.scrollBy({ left: paso(), behavior: "smooth" }); });
+      })
+      .catch(function () { /* sin testimonios */ });
+  }
+
 })();

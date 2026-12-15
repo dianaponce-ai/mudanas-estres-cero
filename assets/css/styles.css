@@ -395,3 +395,37 @@ fieldset.campo { border: 0; padding: 0; margin: 0; }
   .aparece { opacity: 1; transform: none; transition: none; }
   .boton, .tarjeta { transition: none; }
 }
+
+/* ---------- Videos ---------- */
+.videos { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align-items: center; margin-top: 36px; }
+.video-marco { margin: 0; width: min(320px, 100%); }
+.video-marco.vertical { width: min(260px, 100%); }
+.video-marco video { display: block; width: 100%; height: auto; border-radius: 22px; background: var(--negro-2); box-shadow: 0 20px 44px -18px rgba(0,0,0,.8); border: 2px solid rgba(253,197,10,.35); }
+
+/* ---------- Banner de la marca ---------- */
+.banner-marca { padding: 36px 0 0; }
+.banner-marca img { width: 100%; max-width: 851px; height: auto; margin-inline: auto; border-radius: 20px; box-shadow: var(--sombra); }
+
+/* ---------- Mini carrusel (placas de Instagram) ---------- */
+.mini-carrusel { width: min(280px, 100%); margin-inline: auto; }
+.mini-pista { list-style: none; margin: 0; padding: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 18px; box-shadow: var(--sombra); background: var(--negro); }
+.mini-pista::-webkit-scrollbar { display: none; }
+.mini-placa { flex: 0 0 100%; scroll-snap-align: start; }
+.mini-placa img { width: 100%; height: auto; }
+.mini-puntos { display: flex; justify-content: center; gap: 8px; margin-top: 14px; }
+.mini-puntos button { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; background: rgba(14,14,16,.3); cursor: pointer; }
+.mini-puntos button.activo { background: var(--negro); width: 22px; border-radius: 6px; }
+
+/* ---------- Testimonios ---------- */
+.testimonios-marco { position: relative; margin-top: 36px; }
+.testimonios-pista { list-style: none; margin: 0; padding: 4px 4px 18px; display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.testimonios-pista::-webkit-scrollbar { display: none; }
+.testimonio { flex: 0 0 min(340px, 86%); scroll-snap-align: start; background: var(--blanco); border-radius: var(--radio); padding: 24px 24px 26px; box-shadow: 0 14px 30px -18px rgba(0,0,0,.45); border-top: 5px solid var(--negro); }
+.testimonio-cabeza { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 10px; }
+.testimonio-cabeza strong { font-size: 1.05rem; }
+.estrellas { color: var(--amarillo-oscuro); letter-spacing: 2px; font-size: 1rem; }
+.testimonio .zona { display: block; font-size: .85rem; color: #6a6a75; margin-bottom: 8px; }
+.testimonio p { margin: 0; }
+.flecha { position: absolute; top: 40%; z-index: 2; width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--negro); color: var(--amarillo); font-size: 1.6rem; line-height: 1; cursor: pointer; box-shadow: var(--sombra); }
+.flecha-izq { left: -8px; } .flecha-der { right: -8px; }
+@media (max-width: 620px) { .flecha { display: none; } }
