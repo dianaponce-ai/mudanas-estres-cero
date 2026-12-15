@@ -247,6 +247,10 @@
     marcar();
   });
 
+  // ---------- Botón de reseña en Google ----------
+  var btnResena = document.querySelector("[data-resena-google]");
+  if (btnResena) btnResena.addEventListener("click", function () { window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: "mec_resena_google", ubicacion: "inicio" }); });
+
   // ---------- Testimonios (se cargan desde assets/data/testimonios.json) ----------
   var seccionTest = document.getElementById("testimonios");
   var pistaTest = document.querySelector("[data-testimonios]");
@@ -269,7 +273,7 @@
           var p = document.createElement("p"); p.textContent = String(t.texto); li.appendChild(p);
           pistaTest.appendChild(li);
         });
-        seccionTest.hidden = false;
+        var cajaRes = seccionTest.querySelector("[data-resenas]"); if (cajaRes) cajaRes.hidden = false;
         var paso = function () { var c = pistaTest.querySelector(".testimonio"); return c ? c.offsetWidth + 20 : 300; };
         var ant = seccionTest.querySelector("[data-ant]"), sig = seccionTest.querySelector("[data-sig]");
         if (ant) ant.addEventListener("click", function () { pistaTest.scrollBy({ left: -paso(), behavior: "smooth" }); });
