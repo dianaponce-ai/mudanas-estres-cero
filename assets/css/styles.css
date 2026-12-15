@@ -172,10 +172,10 @@ h3 { font-weight: 800; line-height: 1.2; margin: 0 0 8px; font-size: 1.15rem; }
 }
 .acciones { display: flex; flex-wrap: wrap; gap: 12px; }
 
-.foto-marco { position: relative; width: 100%; max-width: 440px; justify-self: center; }
+.foto-marco { position: relative; width: 100%; max-width: 420px; justify-self: center; }
 .foto-marco img {
   border-radius: 26px; border: 6px solid var(--amarillo);
-  box-shadow: var(--sombra); aspect-ratio: 1.2; object-fit: cover; width: 100%;
+  box-shadow: var(--sombra); width: 100%; height: auto;
 }
 .sticker {
   position: absolute; left: -18px; bottom: 26px;
@@ -232,7 +232,7 @@ h3 { font-weight: 800; line-height: 1.2; margin: 0 0 8px; font-size: 1.15rem; }
 /* ---------- Bloque dividido ---------- */
 .dividido { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
 .dividido.invertido > :first-child { order: 2; }
-.dividido img { border-radius: 24px; box-shadow: var(--sombra); width: 100%; max-width: 380px; margin-inline: auto; }
+.dividido img { border-radius: 24px; box-shadow: var(--sombra); width: 100%; max-width: 360px; height: auto; margin-inline: auto; }
 @media (max-width: 880px) {
   .dividido { grid-template-columns: 1fr; gap: 32px; }
   .dividido.invertido > :first-child { order: 0; }
@@ -404,7 +404,7 @@ fieldset.campo { border: 0; padding: 0; margin: 0; }
 
 /* ---------- Banner de la marca ---------- */
 .banner-marca { padding: 36px 0 0; }
-.banner-marca img { width: 100%; max-width: 851px; height: auto; margin-inline: auto; border-radius: 20px; box-shadow: var(--sombra); }
+.banner-marca img { width: 100%; max-width: 640px; height: auto; margin-inline: auto; border-radius: 20px; box-shadow: var(--sombra); }
 
 /* ---------- Mini carrusel (placas de Instagram) ---------- */
 .mini-carrusel { width: min(280px, 100%); margin-inline: auto; }
@@ -454,3 +454,12 @@ fieldset.campo { border: 0; padding: 0; margin: 0; }
 .faq-respuesta p { margin: 0; }
 .faq-mas { text-align: center; margin-top: 28px; }
 .faq-mas a { font-weight: 700; }
+
+/* Fotos a su tamaño real o menos (nítidas también en pantallas retina) */
+.dividido img[src*="camioneta-trasera"] { max-width: 340px; }
+.dividido img[src*="carga-camioneta"] { max-width: 380px; }
+.dividido img[src*="anuncio-seguimos-creciendo"] { max-width: 400px; }
+@media (max-width: 880px) {
+  .foto-marco { max-width: 340px; }
+  .dividido img { max-width: 300px; }
+}
