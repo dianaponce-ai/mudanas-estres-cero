@@ -5,8 +5,8 @@
  * Solo hace falta poner lo que quieras cambiar de config.php.
  */
 return [
-    'destinatario' => 'consultas@tudominio.com.ar',
-    'remitente'    => 'web@tudominio.com.ar',
+    'destinatario' => 'anahirrojas275@gmail.com',
+    'remitente'    => 'web@mudanzasestrescero.online',
 
     'db_host'    => 'localhost',
     'db_nombre'  => 'u000000000_mudanzas',

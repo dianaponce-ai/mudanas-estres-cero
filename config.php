@@ -10,9 +10,9 @@
 return [
     // ---------- Mail de aviso ----------
     // Mail que recibe los pedidos de presupuesto (se pueden poner varios separados por coma).
-    'destinatario' => '',
-    // Casilla del dominio que figura como remitente (por ejemplo web@tudominio.com.ar).
-    'remitente' => '',
+    'destinatario' => 'anahirrojas275@gmail.com',
+    // Casilla del dominio que figura como remitente (creala en Hostinger › Correos para que los avisos no caigan en spam).
+    'remitente' => 'web@mudanzasestrescero.online',
     'remitente_nombre' => 'Web Mudanzas Estrés Cero',
     'asunto' => 'Nuevo pedido de presupuesto desde la web',
 
