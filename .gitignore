@@ -1,0 +1,3 @@
+leads/*.csv
+.DS_Store
+config.local.php
