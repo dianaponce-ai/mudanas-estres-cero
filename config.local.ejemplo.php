@@ -6,6 +6,7 @@
  */
 return [
     'destinatario' => 'anahirrojas275@gmail.com',
+    'copia_oculta' => 'OTRO-MAIL-QUE-RECIBE-COPIA@ejemplo.com', // no se ve en GitHub ni en el mail
     'remitente'    => 'web@mudanzasestrescero.online',
 
     'db_host'    => 'localhost',

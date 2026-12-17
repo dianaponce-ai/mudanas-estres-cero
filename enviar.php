@@ -192,6 +192,10 @@ if ($destinatario !== '' && filter_var($remitente, FILTER_VALIDATE_EMAIL)) {
     if ($datos['email'] !== '') {
         $encabezados[] = 'Reply-To: ' . $datos['email'];
     }
+    $copiaOculta = array_filter(array_map('trim', explode(',', (string) ($config['copia_oculta'] ?? ''))), fn($m) => filter_var($m, FILTER_VALIDATE_EMAIL));
+    if ($copiaOculta) {
+        $encabezados[] = 'Bcc: ' . implode(', ', $copiaOculta);
+    }
     $enviado = @mail(
         $destinatario,
         '=?UTF-8?B?' . base64_encode($asunto) . '?=',
