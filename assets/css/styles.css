@@ -498,3 +498,10 @@ fieldset.campo { border: 0; padding: 0; margin: 0; }
 .zonas-placas { display: flex; justify-content: center; margin-top: 44px; }
 .titulo .resalte { font-style: italic; background: linear-gradient(transparent 58%, var(--amarillo) 58%, var(--amarillo) 92%, transparent 92%); padding: 0 .08em; }
 @media (max-width: 620px) { .placas-item { width: 100%; max-width: 400px; } }
+
+/* ---------- Promo ---------- */
+.promo .promo-precio { background: var(--amarillo); color: var(--negro); padding: 0 .25em; border-radius: 8px; }
+.promo .promo-emoji { display: block; font-size: 2rem; line-height: 1; margin-bottom: 14px; }
+.acciones.centrado { justify-content: center; margin-top: 32px; }
+.boton-borde-negro { border-color: var(--negro); color: var(--negro); }
+.boton-borde-negro:hover { background: var(--negro); color: var(--amarillo); }

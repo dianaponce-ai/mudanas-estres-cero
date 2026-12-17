@@ -51,6 +51,17 @@ function linea(string $v): string
 {
     return trim(preg_replace('/\s+/u', ' ', $v) ?? '');
 }
+/** Servicios extra: se pueden elegir varios (checkboxes extras[]). Solo se aceptan los de la lista. */
+function extras_elegidos(): string
+{
+    $validos = ['Embalaje con material', 'Desembalaje', 'Armado/desarmado', 'Izaje', 'Asesoramiento'];
+    $v = $_POST['extras'] ?? [];
+    if (!is_array($v)) {
+        $v = [$v];
+    }
+    $v = array_values(array_intersect($validos, array_map('strval', $v)));
+    return mb_substr(implode(', ', $v), 0, 80);
+}
 
 $datos = [
     'nombre'         => linea(campo('nombre', 80)),
@@ -62,7 +73,7 @@ $datos = [
     'fecha'          => linea(campo('fecha', 10)),
     'acceso_origen'  => linea(campo('acceso_origen', 40)),
     'acceso_destino' => linea(campo('acceso_destino', 40)),
-    'extras'         => linea(campo('extras', 80)),
+    'extras'         => extras_elegidos(),
     'comentarios'    => campo('comentarios', 1500),
 ];
 
