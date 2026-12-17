@@ -159,7 +159,7 @@
         fecha: datos.get("fecha") || "",
         acceso_origen: datos.get("acceso_origen") || "",
         acceso_destino: datos.get("acceso_destino") || "",
-        extras: datos.get("extras") || "",
+        extras: datos.getAll("extras[]").join(", "),
         event_id: eventId,
         pendiente: true
       }, sessionStorage);
