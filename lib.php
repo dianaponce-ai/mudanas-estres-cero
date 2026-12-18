@@ -117,3 +117,75 @@ const MEC_ESTADOS = [
     'ganado' => 'Mudanza confirmada',
     'perdido' => 'No avanzó',
 ];
+
+/**
+ * Envía un mail por SMTP con usuario y contraseña (por defecto la casilla del dominio en Hostinger).
+ * $destinos incluye a todos los que lo reciben (también la copia oculta).
+ * $mensaje son los encabezados y el cuerpo, ya armados, con saltos \r\n.
+ */
+function mec_smtp_enviar(array $c, string $remitente, array $destinos, string $mensaje): bool
+{
+    $host = (string) ($c['smtp_host'] ?? 'smtp.hostinger.com');
+    $puerto = (int) ($c['smtp_puerto'] ?? 465);
+    $usuario = (string) (($c['smtp_usuario'] ?? '') ?: $remitente);
+    $clave = (string) ($c['smtp_clave'] ?? '');
+    $esquema = (string) ($c['smtp_seguridad'] ?? 'ssl'); // ssl (465) o tcp (solo para pruebas locales)
+
+    $errno = 0;
+    $errstr = '';
+    $s = @stream_socket_client("{$esquema}://{$host}:{$puerto}", $errno, $errstr, 15);
+    if (!$s) {
+        error_log("Mudanzas Estrés Cero · SMTP: no se pudo conectar a {$host}:{$puerto} ({$errstr})");
+        return false;
+    }
+    stream_set_timeout($s, 15);
+
+    $leer = static function () use ($s): string {
+        $resp = '';
+        while (($linea = fgets($s, 1024)) !== false) {
+            $resp .= $linea;
+            if (strlen($linea) < 4 || $linea[3] !== '-') {
+                break;
+            }
+        }
+        return $resp;
+    };
+    $paso = static function (?string $cmd, array $esperados, string $etiqueta = '') use ($s, $leer): bool {
+        if ($cmd !== null) {
+            fwrite($s, $cmd . "\r\n");
+        }
+        $resp = $leer();
+        if (!in_array((int) substr($resp, 0, 3), $esperados, true)) {
+            // Nunca se registra el usuario ni la clave: solo el nombre del paso
+            $nombre = $etiqueta !== '' ? $etiqueta : (strtok((string) $cmd, ' :') ?: 'saludo');
+            error_log('Mudanzas Estrés Cero · SMTP: respuesta inesperada en ' . $nombre . ': ' . mb_substr(trim($resp), 0, 200));
+            return false;
+        }
+        return true;
+    };
+
+    $nombreHost = preg_replace('/[^a-z0-9.\-]/i', '', (string) ($_SERVER['SERVER_NAME'] ?? 'localhost')) ?: 'localhost';
+    $ok = $paso(null, [220])
+        && $paso('EHLO ' . $nombreHost, [250])
+        && $paso('AUTH LOGIN', [334])
+        && $paso(base64_encode($usuario), [334], 'usuario')
+        && $paso(base64_encode($clave), [235], 'clave')
+        && $paso('MAIL FROM:<' . $remitente . '>', [250]);
+    if ($ok) {
+        foreach ($destinos as $d) {
+            if (!$paso('RCPT TO:<' . $d . '>', [250, 251])) {
+                $ok = false;
+                break;
+            }
+        }
+    }
+    if ($ok) {
+        // Normaliza saltos de línea y duplica los puntos al inicio de línea (regla de SMTP)
+        $datos = preg_replace("/\r?\n/", "\r\n", $mensaje) ?? $mensaje;
+        $datos = preg_replace('/^\./m', '..', $datos) ?? $datos;
+        $ok = $paso('DATA', [354]) && $paso(rtrim($datos, "\r\n") . "\r\n.", [250], 'mensaje');
+    }
+    fwrite($s, "QUIT\r\n");
+    fclose($s);
+    return $ok;
+}
