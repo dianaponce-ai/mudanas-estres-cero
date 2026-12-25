@@ -77,6 +77,15 @@ $datos = [
     'comentarios'    => campo('comentarios', 1500),
 ];
 
+// Descuento del aviso de salida ("Psstttt, no te vayas"). El día lo pone el servidor.
+// Si cambia, actualizar también DESCUENTO_SALIDA en assets/js/main.js
+const DESCUENTO_SALIDA = '5%';
+$descuento = campo('descuento_salida', 1) === '1'
+    ? DESCUENTO_SALIDA . ' extra si contrata hoy, ' . date('d/m/Y', strtotime(mec_ahora()))
+    : '';
+// En la base y en el CSV va adelante de los comentarios, así también se ve en el panel
+$comentariosGuardados = trim(($descuento !== '' ? "[Descuento: {$descuento}]\n" : '') . $datos['comentarios']);
+
 // Datos de seguimiento que completa el navegador
 $seg = [];
 foreach (['utm_source' => 120, 'utm_medium' => 120, 'utm_campaign' => 200, 'utm_content' => 200, 'utm_term' => 200,
@@ -119,7 +128,7 @@ if ($db) {
             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
         $st->execute([
             $ahora, $datos['nombre'], $datos['telefono'], $datos['email'] ?: null, $datos['origen'], $datos['destino'], $datos['carga'],
-            $datos['fecha'], $datos['acceso_origen'], $datos['acceso_destino'], $datos['extras'] ?: null, $datos['comentarios'] ?: null,
+            $datos['fecha'], $datos['acceso_origen'], $datos['acceso_destino'], $datos['extras'] ?: null, $comentariosGuardados ?: null,
             $seg['utm_source'] ?: null, $seg['utm_medium'] ?: null, $seg['utm_campaign'] ?: null, $seg['utm_content'] ?: null, $seg['utm_term'] ?: null,
             $seg['gclid'] ?: null, $seg['gbraid'] ?: null, $seg['wbraid'] ?: null, $seg['fbclid'] ?: null, $seg['fbp'] ?: null, $seg['fbc'] ?: null,
             $seg['landing'] ?: null, $seg['referrer'] ?: null, $seg['pagina'] ?: null, $seg['event_id'], $ip ?: null, $ua ?: null,
@@ -146,7 +155,7 @@ if (!empty($config['guardar_csv'])) {
             fwrite($fh, "\xEF\xBB\xBF");
             fputcsv($fh, ['recibido', 'nombre', 'telefono', 'email', 'origen', 'destino', 'carga', 'fecha', 'acceso_origen', 'acceso_destino', 'extras', 'comentarios', 'utm_source', 'utm_medium', 'utm_campaign', 'gclid', 'fbclid'], ';');
         }
-        $fila = [$recibido, $datos['nombre'], $datos['telefono'], $datos['email'], $datos['origen'], $datos['destino'], $datos['carga'], $fechaLinda, $datos['acceso_origen'], $datos['acceso_destino'], $datos['extras'], $datos['comentarios'], $seg['utm_source'], $seg['utm_medium'], $seg['utm_campaign'], $seg['gclid'], $seg['fbclid']];
+        $fila = [$recibido, $datos['nombre'], $datos['telefono'], $datos['email'], $datos['origen'], $datos['destino'], $datos['carga'], $fechaLinda, $datos['acceso_origen'], $datos['acceso_destino'], $datos['extras'], $comentariosGuardados, $seg['utm_source'], $seg['utm_medium'], $seg['utm_campaign'], $seg['gclid'], $seg['fbclid']];
         // Evita que una celda empiece con fórmula al abrir el CSV en Excel
         $fila = array_map(static fn($c) => preg_match('/^[=+\-@]/', (string) $c) ? "'" . $c : $c, $fila);
         $guardado = fputcsv($fh, $fila, ';') !== false;
@@ -171,6 +180,7 @@ $cuerpo = "Nuevo pedido de presupuesto · Mudanzas Estrés Cero\n"
     . "4. Fecha aproximada: {$fechaLinda}\n"
     . "5. Escaleras o ascensor: origen {$datos['acceso_origen']} · destino {$datos['acceso_destino']}\n\n"
     . 'Servicios extra: ' . ($datos['extras'] !== '' ? $datos['extras'] : 'solo el traslado') . "\n"
+    . ($descuento !== '' ? "DESCUENTO: {$descuento}\n" : '')
     . 'Comentarios: ' . ($datos['comentarios'] !== '' ? "\n" . $datos['comentarios'] : '-') . "\n\n"
     . "Llegó desde: {$origenPauta}\n";
 if ($telInt !== '') {

@@ -23,7 +23,12 @@ Sitio en HTML, CSS y JS con PHP para el formulario, base de datos MySQL para los
   - `mec_lead` · formulario enviado (en gracias.html, una vez por envío). En Meta: `Lead`. En GA4 directo: `generate_lead`.
   - `mec_whatsapp` · clic en cualquier botón de WhatsApp, con `ubicacion`. En Meta: `Contact`.
   - `mec_form_inicio` · primera vez que alguien toca el formulario.
+  - `mec_aviso_salida` · se mostró el aviso de salida, con `motivo` (`mouse`, `vuelta` o `scroll`).
+  - `mec_aviso_salida_clic` · clic en "Quiero mi descuento". El clic a WhatsApp del aviso llega como `mec_whatsapp` con `ubicacion: aviso_salida`.
   - Cada evento lleva `event_id`.
+
+## Aviso de salida ("Psstttt, ¡no te vayas!")
+Ofrece un 5% de descuento extra por contratar en el día cuando alguien está por irse. Aparece una vez por día por persona, en todas las páginas menos `gracias.html`. El descuento queda anotado en el mail, el panel, el CSV y el mensaje de WhatsApp. Para cambiar el porcentaje, editar `DESCUENTO_SALIDA` en `assets/js/main.js` y en `enviar.php`.
 
 ## Configuración
 `config.php` tiene los valores públicos. Los privados van en **`config.local.php`**, que se crea en el servidor y no se sube a GitHub (modelo en `config.local.ejemplo.php`):

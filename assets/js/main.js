@@ -6,6 +6,8 @@
   var CLAVE_RESUMEN = "mec_presupuesto";
   var CLAVE_ORIGEN = "mec_origen";
   var DIAS_ORIGEN = 90;
+  var CLAVE_AVISO = "mec_aviso_salida";
+  var DESCUENTO_SALIDA = "5%"; // si cambia, actualizar también DESCUENTO_SALIDA en enviar.php
 
   function evento(nombre, params, eventId) {
     try { if (window.mecEvento) window.mecEvento(nombre, params || {}, eventId); } catch (e) { /* sin seguimiento */ }
@@ -87,7 +89,9 @@
   document.addEventListener("click", function (e) {
     var a = e.target.closest('a[href*="wa.me/"]');
     if (!a || a.hasAttribute("data-wa-resumen")) return;
+    guardar("mec_whatsapp", true, sessionStorage);
     var donde = a.classList.contains("whatsapp-flotante") ? "boton_flotante"
+      : a.closest(".aviso-salida") ? "aviso_salida"
       : a.closest(".pie") ? "pie" : a.closest(".heroe") ? "portada" : "pagina";
     evento("whatsapp", { ubicacion: donde, pagina: location.pathname }, nuevoId());
   });
@@ -103,6 +107,24 @@
     if (!i) { i = document.createElement("input"); i.type = "hidden"; i.name = nombre; form.appendChild(i); }
     i.value = valor || "";
   }
+
+  // Descuento del aviso de salida: vale solo el día en que se mostró
+  function descuentoActivo() {
+    var a = leer(CLAVE_AVISO);
+    return !!a && a.dia === hoyISO();
+  }
+  function diaCorto() { return hoyISO().slice(5).split("-").reverse().join("/"); }
+  function mostrarDescuentoEnFormularios() {
+    if (!descuentoActivo()) return;
+    document.querySelectorAll("[data-form-presupuesto]").forEach(function (form) {
+      if (form.querySelector(".descuento-activo")) return;
+      var p = document.createElement("p");
+      p.className = "descuento-activo";
+      p.textContent = "🎁 Tenés un " + DESCUENTO_SALIDA + " de descuento extra si contratás hoy, " + diaCorto() + ".";
+      form.insertBefore(p, form.querySelector(".campos"));
+    });
+  }
+  mostrarDescuentoEnFormularios();
 
   document.querySelectorAll("[data-form-presupuesto]").forEach(function (form) {
     var fecha = form.querySelector("[data-fecha]");
@@ -148,6 +170,8 @@
       oculto(form, "fbc", leerCookie("_fbc") || o.fbc || "");
       var eventId = nuevoId();
       oculto(form, "event_id", eventId);
+      var conDescuento = descuentoActivo();
+      oculto(form, "descuento_salida", conDescuento ? "1" : "");
 
       // Resumen para la página de gracias (WhatsApp y evento de conversión)
       var datos = new FormData(form);
@@ -160,6 +184,7 @@
         acceso_origen: datos.get("acceso_origen") || "",
         acceso_destino: datos.get("acceso_destino") || "",
         extras: datos.getAll("extras[]").join(", "),
+        descuento: conDescuento ? DESCUENTO_SALIDA + " extra contratando el " + diaCorto() : "",
         event_id: eventId,
         pendiente: true
       }, sessionStorage);
@@ -189,6 +214,7 @@
         ["Fecha", fechaLinda]
       ];
       if (r.extras) filas.push(["Extras", r.extras]);
+      if (r.descuento) filas.push(["Descuento", r.descuento]);
 
       var lista = cajaResumen.querySelector("[data-resumen-lista]");
       filas.forEach(function (f) {
@@ -206,6 +232,7 @@
         "4⃣ Fecha aproximada: " + fechaLinda + "\n" +
         "5⃣ Escaleras o ascensor: origen " + (r.acceso_origen || "-") + ", destino " + (r.acceso_destino || "-");
       if (r.extras) texto += "\nExtras: " + r.extras;
+      if (r.descuento) texto += "\n🎁 Descuento: " + r.descuento;
 
       var botonWa = document.querySelector("[data-wa-resumen]");
       if (botonWa) {
@@ -214,6 +241,86 @@
       }
     }
   }
+
+  // ---------- Aviso de salida: "Psstttt, ¡no te vayas!" ----------
+  // Aparece una vez por día cuando la persona está por irse:
+  // · computadora: el mouse sale por arriba, hacia las pestañas o la barra de direcciones;
+  // · celular: vuelve a la pestaña después de irse, o sube rápido después de haber bajado.
+  // No aparece en gracias.html, ni si ya mandó el formulario o ya tocó WhatsApp en esta visita.
+  (function () {
+    if (cajaResumen || !window.HTMLDialogElement || descuentoActivo()) return;
+    var desde = Date.now();
+    var ultimoClic = 0;
+    var mostrado = false;
+
+    function puedeMostrarse() {
+      return !mostrado && Date.now() - desde > 5000 && !leer(CLAVE_RESUMEN, sessionStorage) && !leer("mec_whatsapp", sessionStorage);
+    }
+    function escribiendo() {
+      return !!(document.activeElement && document.activeElement.closest("[data-form-presupuesto]"));
+    }
+
+    function mostrar(motivo) {
+      if (!puedeMostrarse()) return;
+      mostrado = true;
+      guardar(CLAVE_AVISO, { dia: hoyISO() });
+
+      var destino = document.getElementById("presupuesto") ? "#presupuesto" : "/contacto#presupuesto";
+      var mensaje = "Visité la web de Mudanzas Estrés Cero y quiero contratar mi mudanza hoy (" + diaCorto() + ") con el " + DESCUENTO_SALIDA + " de descuento extra.";
+      var d = document.createElement("dialog");
+      d.className = "aviso-salida";
+      d.setAttribute("aria-labelledby", "aviso-salida-titulo");
+      d.innerHTML =
+        '<button class="aviso-salida-cerrar" type="button" aria-label="Cerrar" data-cerrar>×</button>' +
+        '<p class="aviso-salida-psst">Psstttt…</p>' +
+        '<h2 class="titulo" id="aviso-salida-titulo" tabindex="-1" autofocus>¡No te <em>vayas</em>!</h2>' +
+        '<p class="aviso-salida-oferta"><strong>' + DESCUENTO_SALIDA + '</strong><span>de descuento extra si contratás tu mudanza hoy</span></p>' +
+        '<div class="aviso-salida-acciones">' +
+        '<a class="boton boton-amarillo" href="' + destino + '" data-ir>Quiero mi descuento</a>' +
+        '<a class="boton boton-whatsapp" href="https://wa.me/' + WHATSAPP + "?text=" + encodeURIComponent(mensaje) + '" target="_blank" rel="noopener" data-wa>Contratar por WhatsApp</a>' +
+        '<button class="aviso-salida-no" type="button" data-cerrar>No, gracias</button>' +
+        "</div>" +
+        '<p class="aviso-salida-vence">Válido solo hoy, ' + diaCorto() + ".</p>";
+      document.body.appendChild(d);
+
+      d.addEventListener("click", function (e) {
+        if (e.target === d || e.target.closest("[data-cerrar]")) { d.close(); return; }
+        if (e.target.closest("[data-wa]")) { d.close(); return; }
+        if (e.target.closest("[data-ir]")) {
+          evento("aviso_salida_clic", { pagina: location.pathname });
+          d.close();
+          var nombre = document.querySelector('#presupuesto [name="nombre"]');
+          if (nombre) nombre.focus({ preventScroll: true });
+        }
+      });
+      d.addEventListener("close", function () { setTimeout(function () { d.remove(); }, 0); });
+      d.showModal();
+      mostrarDescuentoEnFormularios();
+      evento("aviso_salida", { motivo: motivo, pagina: location.pathname });
+    }
+
+    document.addEventListener("mouseout", function (e) {
+      if (!e.relatedTarget && e.clientY <= 0) mostrar("mouse");
+    });
+
+    if (!window.matchMedia("(hover: none)").matches) return;
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") mostrar("vuelta");
+    });
+    // Los enlaces del menú también suben la página: después de un toque no se cuenta
+    document.addEventListener("click", function () { ultimoClic = Date.now(); }, true);
+    var maximo = 0, muestras = [];
+    window.addEventListener("scroll", function () {
+      var y = window.scrollY, t = Date.now();
+      maximo = Math.max(maximo, y);
+      muestras.push({ y: y, t: t });
+      while (muestras.length && t - muestras[0].t > 400) muestras.shift();
+      var subio = muestras[0].y - y;
+      if (maximo > window.innerHeight * 1.5 && subio > window.innerHeight * 0.8 && t - ultimoClic > 1500 && !escribiendo()) mostrar("scroll");
+    }, { passive: true });
+  })();
+
   // ---------- Videos: se reproducen solos (sin sonido) cuando están a la vista ----------
   var videos = document.querySelectorAll("video[data-auto]");
   if (videos.length && "IntersectionObserver" in window) {
