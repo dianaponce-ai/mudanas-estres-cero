@@ -120,7 +120,7 @@ p { margin: 0; text-wrap: pretty; }
   .portada { display: flex; flex-direction: column-reverse; }
   .portada .contenedor { min-height: 0; padding-block: 44px 30px; }
   .portada .boton { width: 100%; }
-  .portada-img { position: static; width: 100%; height: auto; aspect-ratio: 1.65; object-fit: cover; object-position: 100% 50%; -webkit-mask-image: none; mask-image: none; }
+  .portada-img { position: static; width: 100%; height: auto; aspect-ratio: 1.95; object-fit: cover; -webkit-mask-image: none; mask-image: none; }
 }
 
 /* ---------- Franja de compromisos ---------- */
