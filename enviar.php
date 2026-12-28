@@ -193,16 +193,33 @@ if ($destinatario !== '' && filter_var($remitente, FILTER_VALIDATE_EMAIL)) {
         $encabezados[] = 'Reply-To: ' . $datos['email'];
     }
     $copiaOculta = array_filter(array_map('trim', explode(',', (string) ($config['copia_oculta'] ?? ''))), fn($m) => filter_var($m, FILTER_VALIDATE_EMAIL));
-    if ($copiaOculta) {
-        $encabezados[] = 'Bcc: ' . implode(', ', $copiaOculta);
+    $asuntoCodificado = '=?UTF-8?B?' . base64_encode($asunto) . '?=';
+    if (trim((string) ($config['smtp_clave'] ?? '')) !== '') {
+        // Hostinger tiene desactivado mail() en este hosting: se envía por SMTP con la casilla del dominio.
+        $para = array_values(array_filter(array_map('trim', explode(',', $destinatario)), fn($m) => filter_var($m, FILTER_VALIDATE_EMAIL)));
+        $dominio = substr((string) strrchr($remitente, '@'), 1);
+        $mensaje = implode("\r\n", array_merge([
+            'Date: ' . date(DATE_RFC2822),
+            'Message-ID: <' . bin2hex(random_bytes(12)) . '@' . $dominio . '>',
+            'To: ' . implode(', ', $para),
+            'Subject: ' . $asuntoCodificado,
+        ], $encabezados)) . "\r\n\r\n" . $cuerpo;
+        $enviado = $para && mec_smtp_enviar($config, $remitente, array_merge($para, $copiaOculta), $mensaje);
+    } else {
+        if ($copiaOculta) {
+            $encabezados[] = 'Bcc: ' . implode(', ', $copiaOculta);
+        }
+        $enviado = @mail(
+            $destinatario,
+            $asuntoCodificado,
+            $cuerpo,
+            implode("\r\n", $encabezados),
+            '-f' . $remitente
+        );
     }
-    $enviado = @mail(
-        $destinatario,
-        '=?UTF-8?B?' . base64_encode($asunto) . '?=',
-        $cuerpo,
-        implode("\r\n", $encabezados),
-        '-f' . $remitente
-    );
+    if (!$enviado) {
+        error_log('Mudanzas Estrés Cero · no se pudo enviar el mail del pedido');
+    }
 }
 
 // ---------- 4. API de conversiones de Meta ----------
