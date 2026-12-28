@@ -231,6 +231,12 @@ p { margin: 0; text-wrap: pretty; }
 .datos a { display: block; color: var(--blanco); font: 600 1.15rem/1.4 var(--titulos); text-decoration: none; overflow-wrap: anywhere; }
 .datos a:hover { color: var(--amarillo); }
 
+/* Enlaces con icono (WhatsApp, Instagram) */
+.pie .con-icono, .datos .con-icono { display: inline-flex; align-items: center; gap: 10px; }
+.con-icono svg { width: 22px; height: 22px; flex: none; color: var(--amarillo); }
+.datos .con-icono { display: flex; gap: 12px; }
+.datos .con-icono svg { width: 28px; height: 28px; }
+
 /* ---------- Formulario ---------- */
 .formulario { background: var(--blanco); color: var(--texto); border-radius: var(--radio); padding: clamp(24px, 4vw, 44px); }
 .formulario > h3 { font-size: 1.55rem; }
