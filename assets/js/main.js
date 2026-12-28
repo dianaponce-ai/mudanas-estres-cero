@@ -59,36 +59,15 @@
     });
   }
 
-  // Sombra del encabezado al bajar
-  var encabezado = document.getElementById("encabezado");
-  if (encabezado) {
-    var alBajar = function () { encabezado.classList.toggle("con-sombra", window.scrollY > 10); };
-    window.addEventListener("scroll", alBajar, { passive: true });
-    alBajar();
-  }
-
   // Año del pie
   document.querySelectorAll("[data-anio]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
-
-  // Animación de entrada
-  var aparecen = document.querySelectorAll(".aparece");
-  if ("IntersectionObserver" in window) {
-    var obs = new IntersectionObserver(function (entradas) {
-      entradas.forEach(function (en) {
-        if (en.isIntersecting) { en.target.classList.add("visible"); obs.unobserve(en.target); }
-      });
-    }, { threshold: 0.12 });
-    aparecen.forEach(function (el) { obs.observe(el); });
-  } else {
-    aparecen.forEach(function (el) { el.classList.add("visible"); });
-  }
 
   // ---------- Clics a WhatsApp ----------
   document.addEventListener("click", function (e) {
     var a = e.target.closest('a[href*="wa.me/"]');
     if (!a || a.hasAttribute("data-wa-resumen")) return;
-    var donde = a.classList.contains("whatsapp-flotante") ? "boton_flotante"
-      : a.closest(".pie") ? "pie" : a.closest(".heroe") ? "portada" : "pagina";
+    var donde = a.closest(".barra-contacto") ? "boton_flotante"
+      : a.closest(".pie") ? "pie" : a.closest(".portada") ? "portada" : "pagina";
     evento("whatsapp", { ubicacion: donde, pagina: location.pathname }, nuevoId());
   });
 
@@ -133,8 +112,12 @@
           alerta.textContent = "Revisá los campos marcados: falta completar algún dato.";
           alerta.classList.add("visible");
         }
-        var primero = form.querySelector(":invalid");
-        if (primero) primero.focus();
+        var primero = form.querySelector("input:invalid, select:invalid, textarea:invalid");
+        if (primero) {
+          var plegado = primero.closest("details");
+          if (plegado) plegado.open = true;
+          primero.focus();
+        }
         return;
       }
 
@@ -200,11 +183,10 @@
       cajaResumen.classList.add("visible");
 
       var texto = "Visité la web de Mudanzas Estrés Cero y quiero más información.\nSoy " + r.nombre + " y acabo de pedir presupuesto:\n" +
-        "1⃣ Origen: " + filas[0][1] + "\n" +
-        "2⃣ Destino: " + filas[1][1] + "\n" +
-        "3⃣ Qué necesito trasladar: " + r.carga + "\n" +
-        "4⃣ Fecha aproximada: " + fechaLinda + "\n" +
-        "5⃣ Escaleras o ascensor: origen " + (r.acceso_origen || "-") + ", destino " + (r.acceso_destino || "-");
+        "Origen: " + filas[0][1] + "\n" +
+        "Destino: " + filas[1][1] + "\n" +
+        "Qué necesito trasladar: " + r.carga + "\n" +
+        "Fecha aproximada: " + fechaLinda;
       if (r.extras) texto += "\nExtras: " + r.extras;
 
       var botonWa = document.querySelector("[data-wa-resumen]");
@@ -232,20 +214,27 @@
     });
   }
 
-  // ---------- Mini carrusel de placas ----------
-  document.querySelectorAll("[data-carrusel]").forEach(function (c) {
-    var pista = c.querySelector("[data-pista]");
-    var puntos = c.querySelectorAll("[data-puntos] button");
-    function marcar() {
-      var i = Math.round(pista.scrollLeft / pista.clientWidth);
-      puntos.forEach(function (b, k) { b.classList.toggle("activo", k === i); });
-    }
-    puntos.forEach(function (b, k) {
-      b.addEventListener("click", function () { pista.scrollTo({ left: k * pista.clientWidth, behavior: "smooth" }); });
+  // ---------- Galería: abre cada foto en grande ----------
+  var visor = document.querySelector("[data-visor]");
+  var fotos = Array.prototype.slice.call(document.querySelectorAll("[data-foto]"));
+  if (visor && visor.showModal && fotos.length) {
+    var grande = visor.querySelector("img"), epigrafe = visor.querySelector("p"), actual = 0;
+    var mostrar = function (i) {
+      actual = (i + fotos.length) % fotos.length;
+      var img = fotos[actual].querySelector("img");
+      grande.src = img.src; grande.alt = img.alt;
+      epigrafe.textContent = fotos[actual].querySelector("span").textContent;
+    };
+    fotos.forEach(function (b, i) { b.addEventListener("click", function () { mostrar(i); visor.showModal(); }); });
+    visor.querySelector("[data-foto-ant]").addEventListener("click", function () { mostrar(actual - 1); });
+    visor.querySelector("[data-foto-sig]").addEventListener("click", function () { mostrar(actual + 1); });
+    visor.querySelector("[data-foto-cerrar]").addEventListener("click", function () { visor.close(); });
+    visor.addEventListener("click", function (e) { if (e.target === visor) visor.close(); });
+    visor.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft") mostrar(actual - 1);
+      if (e.key === "ArrowRight") mostrar(actual + 1);
     });
-    pista.addEventListener("scroll", function () { window.requestAnimationFrame(marcar); }, { passive: true });
-    marcar();
-  });
+  }
 
   // ---------- Botón de reseña en Google ----------
   var btnResena = document.querySelector("[data-resena-google]");
@@ -263,17 +252,17 @@
         if (!lista.length) return;
         lista.forEach(function (t) {
           var li = document.createElement("li"); li.className = "testimonio";
-          var cab = document.createElement("div"); cab.className = "testimonio-cabeza";
           var n = document.createElement("strong"); n.textContent = String(t.nombre);
           var e = document.createElement("span"); e.className = "estrellas";
           var k = Math.max(1, Math.min(5, parseInt(t.estrellas, 10) || 5));
           e.textContent = "\u2605\u2605\u2605\u2605\u2605".slice(0, k); e.setAttribute("aria-label", k + " de 5 estrellas");
-          cab.appendChild(n); cab.appendChild(e); li.appendChild(cab);
+          li.appendChild(n);
           if (t.zona) { var z = document.createElement("span"); z.className = "zona"; z.textContent = String(t.zona); li.appendChild(z); }
+          li.appendChild(e);
           var p = document.createElement("p"); p.textContent = String(t.texto); li.appendChild(p);
           pistaTest.appendChild(li);
         });
-        var cajaRes = seccionTest.querySelector("[data-resenas]"); if (cajaRes) cajaRes.hidden = false;
+        seccionTest.querySelectorAll("[data-resenas]").forEach(function (c) { c.hidden = false; });
         var paso = function () { var c = pistaTest.querySelector(".testimonio"); return c ? c.offsetWidth + 20 : 300; };
         var ant = seccionTest.querySelector("[data-ant]"), sig = seccionTest.querySelector("[data-sig]");
         if (ant) ant.addEventListener("click", function () { pistaTest.scrollBy({ left: -paso(), behavior: "smooth" }); });

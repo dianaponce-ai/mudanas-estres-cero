@@ -14,8 +14,8 @@ DirectoryIndex index.html index.php
   RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
   RewriteRule ^index\.html$ / [L,R=301]
 
-  # /nosotros.html -> /nosotros (lo mismo para contacto y gracias)
-  RewriteCond %{THE_REQUEST} \s/+(nosotros|contacto|gracias)\.html[\s?] [NC]
+  # /nosotros.html -> /nosotros (lo mismo para las demás páginas)
+  RewriteCond %{THE_REQUEST} \s/+(nosotros|contacto|gracias|blog|checklist-de-mudanza|tips-para-embalar|errores-al-mudarte|caja-de-la-primera-noche)\.html[\s?] [NC]
   RewriteRule ^ /%1 [L,R=301]
 
   # /nosotros/ -> /nosotros
@@ -39,6 +39,7 @@ DirectoryIndex index.html index.php
 # Caché de imágenes, estilos y scripts
 <IfModule mod_expires.c>
   ExpiresActive On
+  ExpiresByType font/woff2 "access plus 1 year"
   ExpiresByType image/png "access plus 30 days"
   ExpiresByType image/jpeg "access plus 30 days"
   ExpiresByType video/mp4 "access plus 30 days"
