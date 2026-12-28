@@ -256,11 +256,11 @@
           var e = document.createElement("span"); e.className = "estrellas";
           var k = Math.max(1, Math.min(5, parseInt(t.estrellas, 10) || 5));
           e.textContent = "\u2605\u2605\u2605\u2605\u2605".slice(0, k); e.setAttribute("aria-label", k + " de 5 estrellas");
-          li.appendChild(n);
-          var g = document.createElement("img"); g.className = "g"; g.src = "/assets/img/google-g.svg"; g.alt = "Reseña de Google"; g.width = 24; g.height = 24; li.appendChild(g);
-          if (t.zona) { var z = document.createElement("span"); z.className = "zona"; z.textContent = String(t.zona); li.appendChild(z); }
           li.appendChild(e);
-          var p = document.createElement("p"); p.textContent = String(t.texto); li.appendChild(p);
+          var g = document.createElement("img"); g.className = "g"; g.src = "/assets/img/google-g.svg"; g.alt = "Reseña de Google"; g.width = 24; g.height = 24; li.appendChild(g);
+          var p = document.createElement("p"); p.textContent = "\u201C" + String(t.texto) + "\u201D"; li.appendChild(p);
+          li.appendChild(n);
+          if (t.zona) { var z = document.createElement("span"); z.className = "zona"; z.textContent = String(t.zona); li.appendChild(z); }
           pistaTest.appendChild(li);
         });
         pistaTest.hidden = false;
