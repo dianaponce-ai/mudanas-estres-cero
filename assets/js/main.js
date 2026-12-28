@@ -262,7 +262,12 @@
           var p = document.createElement("p"); p.textContent = String(t.texto); li.appendChild(p);
           pistaTest.appendChild(li);
         });
-        seccionTest.querySelectorAll("[data-resenas]").forEach(function (c) { c.hidden = false; });
+        pistaTest.hidden = false;
+        // Las flechas se muestran solo si hay más reseñas de las que entran en pantalla
+        var flechas = seccionTest.querySelector(".flechas");
+        var verFlechas = function () { if (flechas) flechas.hidden = pistaTest.scrollWidth <= pistaTest.clientWidth + 4; };
+        verFlechas();
+        window.addEventListener("resize", verFlechas);
         var paso = function () { var c = pistaTest.querySelector(".testimonio"); return c ? c.offsetWidth + 20 : 300; };
         var ant = seccionTest.querySelector("[data-ant]"), sig = seccionTest.querySelector("[data-sig]");
         if (ant) ant.addEventListener("click", function () { pistaTest.scrollBy({ left: -paso(), behavior: "smooth" }); });

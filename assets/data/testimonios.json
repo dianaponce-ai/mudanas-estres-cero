@@ -1,1 +1,5 @@
-[]
+[
+  {"nombre": "Romina Gonzalez", "estrellas": 5, "texto": "La verdad impecable todo súper recomendable ! Los chicos unos genios y Ana es un amor ! Me mudé el lunes pasado y todo salió genial y perfecto !"},
+  {"nombre": "Maria Carla Paron", "estrellas": 5, "texto": "Excelente servicio! Mudaron un mueble antiguo bargueño de mí abuela, lo desarmaron y lo armaron impecable, solo el mármol pesa casi 100 kilos así que admirable el trabajo que hicieron\nMuchísimas gracias, sin dudas para recomendar"},
+  {"nombre": "Leticia Pacheco", "estrellas": 5, "texto": "Estoy muy conforme con el servicio que me brindaron con la mudanza"}
+]
