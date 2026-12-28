@@ -231,8 +231,8 @@ form.filtros{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto auto;gap:10
       <p class="m">Recibido <?= $e(date('d/m/Y H:i', strtotime((string) $l['creado']))) ?> · #<?= (int) $l['id'] ?></p>
     </div>
     <div>
-      <p><b>Origen:</b> <?= $e($l['origen']) ?> <span class="m">(<?= $e($l['acceso_origen']) ?>)</span></p>
-      <p><b>Destino:</b> <?= $e($l['destino']) ?> <span class="m">(<?= $e($l['acceso_destino']) ?>)</span></p>
+      <p><b>Origen:</b> <?= $e($l['origen']) ?> <span class="m">(<?= $e($l['acceso_origen'] ?: 'acceso sin indicar') ?>)</span></p>
+      <p><b>Destino:</b> <?= $e($l['destino']) ?> <span class="m">(<?= $e($l['acceso_destino'] ?: 'acceso sin indicar') ?>)</span></p>
       <p><b>Lleva:</b> <?= nl2br($e($l['carga'])) ?></p>
       <p><b>Fecha:</b> <?= $e($fm) ?><?php if ($l['extras']): ?> · <b>Extras:</b> <?= $e($l['extras']) ?><?php endif; ?></p>
       <?php if ($l['comentarios']): ?><p class="m"><?= nl2br($e($l['comentarios'])) ?></p><?php endif; ?>

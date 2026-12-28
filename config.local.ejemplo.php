@@ -8,6 +8,7 @@ return [
     'destinatario' => 'anahirrojas275@gmail.com',
     'copia_oculta' => 'OTRO-MAIL-QUE-RECIBE-COPIA@ejemplo.com', // no se ve en GitHub ni en el mail
     'remitente'    => 'web@mudanzasestrescero.online',
+    'smtp_clave'   => 'LA-CONTRASEÑA-DE-LA-CASILLA-WEB@', // Hostinger › Emails › web@ › Cambiar contraseña
 
     'db_host'    => 'localhost',
     'db_nombre'  => 'u000000000_mudanzas',

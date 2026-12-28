@@ -88,7 +88,7 @@ if (!preg_match('/^[A-Za-z0-9_-]{8,64}$/', $seg['event_id'])) {
     $seg['event_id'] = bin2hex(random_bytes(12));
 }
 
-$obligatorios = ['nombre', 'telefono', 'origen', 'destino', 'carga', 'fecha', 'acceso_origen', 'acceso_destino'];
+$obligatorios = ['nombre', 'telefono', 'origen', 'destino', 'carga', 'fecha'];
 foreach ($obligatorios as $o) {
     if ($datos[$o] === '') {
         volver($pagina . '?error=datos#presupuesto');
@@ -119,7 +119,7 @@ if ($db) {
             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
         $st->execute([
             $ahora, $datos['nombre'], $datos['telefono'], $datos['email'] ?: null, $datos['origen'], $datos['destino'], $datos['carga'],
-            $datos['fecha'], $datos['acceso_origen'], $datos['acceso_destino'], $datos['extras'] ?: null, $datos['comentarios'] ?: null,
+            $datos['fecha'], $datos['acceso_origen'] ?: null, $datos['acceso_destino'] ?: null, $datos['extras'] ?: null, $datos['comentarios'] ?: null,
             $seg['utm_source'] ?: null, $seg['utm_medium'] ?: null, $seg['utm_campaign'] ?: null, $seg['utm_content'] ?: null, $seg['utm_term'] ?: null,
             $seg['gclid'] ?: null, $seg['gbraid'] ?: null, $seg['wbraid'] ?: null, $seg['fbclid'] ?: null, $seg['fbp'] ?: null, $seg['fbc'] ?: null,
             $seg['landing'] ?: null, $seg['referrer'] ?: null, $seg['pagina'] ?: null, $seg['event_id'], $ip ?: null, $ua ?: null,
@@ -169,7 +169,7 @@ $cuerpo = "Nuevo pedido de presupuesto · Mudanzas Estrés Cero\n"
     . "2. Dirección de destino: {$datos['destino']}\n"
     . "3. Qué necesita trasladar:\n{$datos['carga']}\n"
     . "4. Fecha aproximada: {$fechaLinda}\n"
-    . "5. Escaleras o ascensor: origen {$datos['acceso_origen']} · destino {$datos['acceso_destino']}\n\n"
+    . "5. Escaleras o ascensor: origen " . ($datos['acceso_origen'] ?: 'sin indicar') . ' · destino ' . ($datos['acceso_destino'] ?: 'sin indicar') . "\n\n"
     . 'Servicios extra: ' . ($datos['extras'] !== '' ? $datos['extras'] : 'solo el traslado') . "\n"
     . 'Comentarios: ' . ($datos['comentarios'] !== '' ? "\n" . $datos['comentarios'] : '-') . "\n\n"
     . "Llegó desde: {$origenPauta}\n";
@@ -193,16 +193,33 @@ if ($destinatario !== '' && filter_var($remitente, FILTER_VALIDATE_EMAIL)) {
         $encabezados[] = 'Reply-To: ' . $datos['email'];
     }
     $copiaOculta = array_filter(array_map('trim', explode(',', (string) ($config['copia_oculta'] ?? ''))), fn($m) => filter_var($m, FILTER_VALIDATE_EMAIL));
-    if ($copiaOculta) {
-        $encabezados[] = 'Bcc: ' . implode(', ', $copiaOculta);
+    $asuntoCodificado = '=?UTF-8?B?' . base64_encode($asunto) . '?=';
+    if (trim((string) ($config['smtp_clave'] ?? '')) !== '') {
+        // Hostinger tiene desactivado mail() en este hosting: se envía por SMTP con la casilla del dominio.
+        $para = array_values(array_filter(array_map('trim', explode(',', $destinatario)), fn($m) => filter_var($m, FILTER_VALIDATE_EMAIL)));
+        $dominio = substr((string) strrchr($remitente, '@'), 1);
+        $mensaje = implode("\r\n", array_merge([
+            'Date: ' . date(DATE_RFC2822),
+            'Message-ID: <' . bin2hex(random_bytes(12)) . '@' . $dominio . '>',
+            'To: ' . implode(', ', $para),
+            'Subject: ' . $asuntoCodificado,
+        ], $encabezados)) . "\r\n\r\n" . $cuerpo;
+        $enviado = $para && mec_smtp_enviar($config, $remitente, array_merge($para, $copiaOculta), $mensaje);
+    } else {
+        if ($copiaOculta) {
+            $encabezados[] = 'Bcc: ' . implode(', ', $copiaOculta);
+        }
+        $enviado = @mail(
+            $destinatario,
+            $asuntoCodificado,
+            $cuerpo,
+            implode("\r\n", $encabezados),
+            '-f' . $remitente
+        );
     }
-    $enviado = @mail(
-        $destinatario,
-        '=?UTF-8?B?' . base64_encode($asunto) . '?=',
-        $cuerpo,
-        implode("\r\n", $encabezados),
-        '-f' . $remitente
-    );
+    if (!$enviado) {
+        error_log('Mudanzas Estrés Cero · no se pudo enviar el mail del pedido');
+    }
 }
 
 // ---------- 4. API de conversiones de Meta ----------

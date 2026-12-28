@@ -17,6 +17,12 @@ return [
     'remitente' => 'web@mudanzasestrescero.online',
     'remitente_nombre' => 'Web Mudanzas Estrés Cero',
     'asunto' => 'Nuevo pedido de presupuesto desde la web',
+    // Envío por SMTP con la casilla del remitente (Hostinger tiene desactivado mail() en este hosting).
+    // La contraseña de la casilla va SOLO en config.local.php como 'smtp_clave'. Sin clave, se intenta con mail().
+    'smtp_host' => 'smtp.hostinger.com',
+    'smtp_puerto' => 465,
+    'smtp_usuario' => '', // vacío = usa el remitente
+    'smtp_clave' => '',
 
     // ---------- Base de datos MySQL (Hostinger) ----------
     // Los cuatro datos se completan en config.local.php.

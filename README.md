@@ -3,11 +3,18 @@
 Sitio en HTML, CSS y JS con PHP para el formulario, base de datos MySQL para los leads, seguimiento para la pauta y un panel protegido.
 
 ## Páginas
-- `index.html` · landing: servicios, la camioneta, cómo trabajamos, material sin costo, zonas y formulario.
-- `nosotros.html` · ¡Seguimos creciendo!, compromisos y equipo.
+- `index.html` · landing: beneficios incluidos, servicios, galería, videos, reseñas, zonas, preguntas y formulario.
+- `nosotros.html` · el equipo y los compromisos.
 - `contacto.html` · formulario de presupuesto y datos de contacto.
+- `blog.html` · índice del blog. Cada nota es una página: `checklist-de-mudanza.html`, `tips-para-embalar.html`, `errores-al-mudarte.html` y `caja-de-la-primera-noche.html`. Al sumar una nota, agregarla también en `blog.html`, `sitemap.xml` y la regla de `.htaccess`.
 - `gracias.html` · gracias después de enviar: resumen del pedido, botón para mandarlo también por WhatsApp y evento de conversión.
 - `panel/` · panel de leads con clave (estado, notas, origen de pauta y exportación a CSV).
+
+## Diseño
+Negro, amarillo y blanco, sin emojis ni cursivas. Títulos en Red Hat Display y textos en Red Hat Text (licencia OFL), servidas desde `assets/fonts`. Al cambiar `styles.css` o `main.js`, subir el número `?v=` en todas las páginas.
+
+## Reseñas
+Se cargan en `assets/data/testimonios.json` (ver `COMO-CARGAR-TESTIMONIOS.md`). Solo reseñas reales. Mientras la lista está vacía, la sección muestra los botones a Google.
 
 ## Qué pasa cuando alguien completa el formulario (`enviar.php`)
 1. Se guarda en la tabla `leads` de MySQL, con UTM, gclid, gbraid, wbraid, fbclid, cookies de Meta (_fbp, _fbc), página de entrada y referencia. La tabla se crea sola la primera vez.

@@ -9,7 +9,7 @@ Cómo cargar testimonios reales en el sitio
   {"nombre": "Otra persona", "zona": "CABA", "estrellas": 5, "texto": "Otro testimonio."}
 ]
 
-3. Guardá. La sección "Lo que dicen quienes se mudaron con nosotros" aparece sola
-   cuando la lista tiene al menos un testimonio, y queda oculta mientras esté vacía.
+3. Guardá. Las reseñas aparecen solas en la sección "Reseñas de clientes en Google"
+   cuando la lista tiene al menos una. Mientras esté vacía, se ven solo los botones a Google.
 
 Usá solo testimonios reales de clientes de Mudanzas Estrés Cero y con su permiso.
