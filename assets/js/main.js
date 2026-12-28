@@ -257,6 +257,7 @@
           var k = Math.max(1, Math.min(5, parseInt(t.estrellas, 10) || 5));
           e.textContent = "\u2605\u2605\u2605\u2605\u2605".slice(0, k); e.setAttribute("aria-label", k + " de 5 estrellas");
           li.appendChild(n);
+          var g = document.createElement("img"); g.className = "g"; g.src = "/assets/img/google-g.svg"; g.alt = "Reseña de Google"; g.width = 24; g.height = 24; li.appendChild(g);
           if (t.zona) { var z = document.createElement("span"); z.className = "zona"; z.textContent = String(t.zona); li.appendChild(z); }
           li.appendChild(e);
           var p = document.createElement("p"); p.textContent = String(t.texto); li.appendChild(p);
@@ -270,8 +271,14 @@
         window.addEventListener("resize", verFlechas);
         var paso = function () { var c = pistaTest.querySelector(".testimonio"); return c ? c.offsetWidth + 20 : 300; };
         var ant = seccionTest.querySelector("[data-ant]"), sig = seccionTest.querySelector("[data-sig]");
-        if (ant) ant.addEventListener("click", function () { pistaTest.scrollBy({ left: -paso(), behavior: "smooth" }); });
-        if (sig) sig.addEventListener("click", function () { pistaTest.scrollBy({ left: paso(), behavior: "smooth" }); });
+        // Carrusel: al llegar a una punta, la flecha vuelve a la otra
+        var mover = function (d) {
+          var tope = pistaTest.scrollWidth - pistaTest.clientWidth, x = pistaTest.scrollLeft;
+          var destino = d > 0 ? (x >= tope - 4 ? 0 : x + paso()) : (x <= 4 ? tope : x - paso());
+          pistaTest.scrollTo({ left: destino, behavior: "smooth" });
+        };
+        if (ant) ant.addEventListener("click", function () { mover(-1); });
+        if (sig) sig.addEventListener("click", function () { mover(1); });
       })
       .catch(function () { /* sin testimonios */ });
   }
