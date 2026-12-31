@@ -5,7 +5,7 @@
  * Solo hace falta poner lo que quieras cambiar de config.php.
  */
 return [
-    'destinatario' => 'anahirrojas275@gmail.com',
+    'destinatario' => 'mudanzasestrescero@gmail.com, anahirrojas275@gmail.com',
     'copia_oculta' => 'OTRO-MAIL-QUE-RECIBE-COPIA@ejemplo.com', // no se ve en GitHub ni en el mail
     'remitente'    => 'web@mudanzasestrescero.online',
     'smtp_clave'   => 'LA-CONTRASEÑA-DE-LA-CASILLA-WEB@', // Hostinger › Emails › web@ › Cambiar contraseña

@@ -10,7 +10,7 @@
 return [
     // ---------- Mail de aviso ----------
     // Mail que recibe los pedidos de presupuesto (se pueden poner varios separados por coma).
-    'destinatario' => 'anahirrojas275@gmail.com',
+    'destinatario' => 'mudanzasestrescero@gmail.com, anahirrojas275@gmail.com',
     // Copia oculta (CCO) de cada pedido. Se completa solo en config.local.php para que no quede en GitHub.
     'copia_oculta' => '',
     // Casilla del dominio que figura como remitente (creala en Hostinger › Correos para que los avisos no caigan en spam).
